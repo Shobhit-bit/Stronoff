@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timezone
 
 SCHEMA_VERSION = "1.0"
-COLLECTOR_VERSION = "1.2"   # bump when collector behaviour changes; the dashboard warns on older JSON
+COLLECTOR_VERSION = "1.1"   # bump when collector behaviour changes; the dashboard warns on older JSON
 
 
 def new_result(collector: str) -> dict:
@@ -149,13 +149,6 @@ def pacman_owners(paths: list[str]) -> dict | None:
             m = re.match(r"^(.+) is owned by (\S+) (\S+)$", line)
             if m:
                 owners[m.group(1)] = {"package": m.group(2), "version": m.group(3)}
-    # pacman prints the path with symlinked directories resolved (/bin/sh -> /usr/bin/sh). Map
-    # every requested path to its resolved spelling so '/bin/x' is not misreported as unowned.
-    for p in paths:
-        if p not in owners:
-            rp = os.path.join(os.path.realpath(os.path.dirname(p)), os.path.basename(p))
-            if rp in owners:
-                owners[p] = owners[rp]
     return owners
 
 
